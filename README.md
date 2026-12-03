@@ -4,7 +4,7 @@ Páginas interactivas para proyectar durante la presentación. Cada página corr
 
 | Diapositiva | Página | Escenas |
 |---|---|---|
-| 4 · Fundamento: huellas Raman | `diapo4.html` | 8 |
+| 4 · Fundamento: huellas Raman | `diapo4.html` | 6 |
 | 5 · Montaje y procesamiento | `diapo5.html` | 7 |
 | 6 · Resultado 1: banda de 2838 cm⁻¹ | `diapo6.html` | 4 |
 | 7 · Resultado 2: fracción de metanol | `diapo7.html` | 5 |

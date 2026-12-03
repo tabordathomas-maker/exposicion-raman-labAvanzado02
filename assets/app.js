@@ -2,7 +2,7 @@
 window.R=(function(){
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt=(x,d=0)=>Number(x).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(x,d=0)=>Number(x).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FAM={agazul:'Aguardiente azul',agrojo:'Aguardiente rojo',agverd:'Aguardiente verde',ice:'Smirnoff Ice',lulo:'Smirnoff lulo',ronb:'Ron blanco',roncal1spuro:'Ron de Caldas',tam:'Smirnoff tamarindo',vino1s:'Vino',whibw1s:'Whisky (bw)',whipuro1s:'Whisky (puro)'};
@@ -67,12 +67,12 @@ function sg(y,win,ord){const c=sgCoef(win,ord),h=(win-1)/2,n=y.length,o=y.slice(
 function hampel(y,v=5,u=4){const o=y.slice(),idx=[];for(let i=v;i<y.length-v;i++){const s=y.slice(i-v,i+v+1).sort((a,b)=>a-b),m=s[v];const mad=s.map(t=>Math.abs(t-m)).sort((a,b)=>a-b)[v];if(mad>0&&Math.abs(y[i]-m)>u*1.4826*mad){o[i]=m;idx.push(i)}}return{y:o,idx}}
 
 // Motor de escenas: → / espacio avanza, ← retrocede, N notas, F pantalla completa.
-function deck(steps,draw){
+function deck(steps,draw){const R0=reduce;
   let i=0;try{const h=+location.hash.replace('#e','');if(h>=1&&h<=steps.length)i=h-1}catch(e){}
   const dots=$('dots');dots.innerHTML=steps.map((s,k)=>`<button aria-label="Escena ${k+1}: ${esc(s.t)}" data-k="${k}"></button>`).join('');
   function show(k){i=Math.max(0,Math.min(steps.length-1,k));const s=steps[i];
     $('stepn').textContent=`Escena ${i+1} de ${steps.length}`;$('st').innerHTML=s.t;$('sp').innerHTML=s.p||'';
-    $('ctrl').innerHTML=s.c||'';$('note').innerHTML=s.n?'<b>Qué decir:</b> '+s.n:'';
+    $('ctrl').innerHTML=s.c||'';const n=s.n;$('note').innerHTML=!n?'':typeof n==='string'?'<p><b>Qué decir:</b> '+n+'</p>':(n.d?'<p><b>Qué decir</b> '+n.d+'</p>':'')+(n.e?'<p><b>Explicación</b> '+n.e+'</p>':'')+(n.q?'<p><b>Si preguntan</b> '+n.q+'</p>':'');
     for(const b of dots.children)b.setAttribute('aria-current',+b.dataset.k===i);
     $('prev').disabled=i===0;$('next').textContent=i===steps.length-1?'Volver al inicio':'Siguiente →';
     try{history.replaceState(null,'','#e'+(i+1))}catch(e){}
@@ -80,7 +80,7 @@ function deck(steps,draw){
   dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.k)});
   $('prev').addEventListener('click',()=>show(i-1));
   $('next').addEventListener('click',()=>show(i===steps.length-1?0:i+1));
-  $('notesb').addEventListener('click',()=>{document.body.classList.toggle('shownotes');$('notesb').setAttribute('aria-pressed',document.body.classList.contains('shownotes'))});
+  $('notesb').addEventListener('click',()=>{document.body.classList.toggle('shownotes');const on=document.body.classList.contains('shownotes');$('notesb').setAttribute('aria-pressed',on);if(on)$('note').scrollIntoView({block:'nearest',behavior:R0?'auto':'smooth'})});
   $('fsb').addEventListener('click',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
   document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
     if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(i<steps.length-1)show(i+1)}
