@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapositiva 6 · Banda de 2838</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><span class="num">Diapositiva 6</span><h1>Resultado 1: la banda de 2838 cm⁻¹</h1><div class="dots" id="dots"></div></header>
+<main class="stage">
+<div class="figwrap"><div class="fig" id="fig"><svg id="sv" role="img" aria-label="Región C–H de las 11 bebidas, puras y con metanol añadido"></svg><div class="tip" id="tip"></div></div><div class="legend" id="leg"></div></div>
+<div class="side"><span class="step" id="stepn"></span><h2 id="st"></h2><p id="sp"></p><div class="ctrl" id="ctrl"></div><div class="notes" id="note"></div></div>
+</main>
+<footer class="nav"><button id="prev">← Anterior</button><button id="next" class="go">Siguiente →</button><span class="sp">→ ← cambian de escena · N notas · F pantalla completa</span><button id="notesb" aria-pressed="false">Notas (N)</button><button id="fsb">Pantalla completa (F)</button><a href="index.html">Índice</a></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+// Resultado 1: la banda de 2838 cm⁻¹|Región C–H de las 11 bebidas, puras y con metanol añadido|Diapositiva 6 · Banda de 2838
+const {$,css,fmt,plot,FAM,FAMS,CON,LV,LVN,lvCol}=R;
+const [cx0,cdx]=RD.chx;const S={fam:'agrojo',on:{puro:1,'1_2':1,'1_1':1,'3_2':1,'2_1':1}};
+const famCtrl=()=>`<div class="seg">${FAMS.map(f=>`<button data-f="${f}" aria-pressed="${f===S.fam}">${FAM[f]}</button>`).join('')}</div>`;
+const lvCtrl=()=>`<div class="seg">${LV.map(l=>`<button data-l="${l}" aria-pressed="${!!S.on[l]}">${LVN[l]}</button>`).join('')}</div>`;
+const steps=[
+{t:'Cómo leer cada panel',f:'one',fam:'agrojo',p:'Región C–H de una bebida. Negro: el licor puro. Colores: cada vez más metanol añadido (33, 50, 60 y 67 %). La línea punteada naranja marca 2838 cm⁻¹.',n:'«Este es el resultado central. Cada panel es una bebida, en la región C–H; la curva negra es el licor puro y las de color tienen metanol añadido.»'},
+{t:'Con señal: aparece el pico de 2838',f:'grid',hi:'con',p:'En 5 de las 11 series aparece un pico nuevo en 2838 cm⁻¹ que crece con el metanol: aguardiente rojo, Smirnoff Ice, ron de Caldas, whisky puro y vino.',n:'«En cinco series aparece un pico nuevo justo en 2838 que crece con el metanol añadido.» El vino es ruidoso: su ajuste es de baja calidad.'},
+{t:'Sin cambio: 6 de 11 series',f:'grid',hi:'sin',p:'En aguardiente azul y verde, lulo, ron blanco, tamarindo y whisky bw, las curvas con «metanol» son iguales al licor puro.',n:'«En las otras seis no hay ningún cambio.» Si el metanol estuviera, a 33 % se vería claramente (lo vemos en las otras cinco). Lo más probable es un problema de preparación o registro, no del espectrómetro.'},
+{t:'Explora una bebida',f:'one',c:'',p:'Toca un licor o un nivel para mostrarlo u ocultarlo. Toca un panel de la cuadrícula en la escena anterior para abrirlo aquí.',n:'Útil para responder preguntas: «¿y el whisky?», «¿y el 33 %?».'}];
+steps[3].init=()=>{$('ctrl').innerHTML=famCtrl()+lvCtrl()};
+function series(fam,w){const d=RD.ch[fam];return LV.filter(l=>d[l]&&S.on[l]).map(l=>({y:d[l],x0:cx0,dx:cdx,color:lvCol(l),w:l==='puro'?w+0.8:w}))}
+function ymax(fam){let m=0;for(const l in RD.ch[fam])for(const v of RD.ch[fam][l])m=Math.max(m,v);return m}
+const marks=[{x:2838,label:'2838',color:css('--met'),anchor:'end',w:2.4},{x:2932,label:'2932',anchor:'start'}];
+function legend(){$('leg').innerHTML=LV.map(l=>`<span><i style="background:${lvCol(l)}"></i>${l==='puro'?'licor puro':LVN[l]+' metanol'}</span>`).join('')}
+function drawOne(st){const fam=st.fam||S.fam;
+ plot($('sv'),{xr:[2700,3100],yr:[-0.01,ymax(fam)*1.1],series:series(fam,2.6),marks:[{x:2838,label:'2838 metanol',color:css('--met'),anchor:'end',w:2.4},{x:2932,label:'2932 etanol',color:css('--et'),anchor:'start'}],xlabel:'Desplazamiento Raman (cm⁻¹)',m:{t:44},
+  extra:(X,Y,W)=>`<text x="${W-16}" y="${70}" font-size="22" font-weight="700" text-anchor="end" font-family="Roboto Slab,serif" fill="${css('--ink')}">${FAM[fam]}</text><text x="${W-16}" y="${94}" font-size="16" text-anchor="end" fill="${CON.includes(fam)?css('--met'):css('--mut')}">${CON.includes(fam)?'con señal de metanol':'sin cambio'}</text>`});legend();
+ $('ctrl').querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.fam));$('ctrl').querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',!!S.on[b.dataset.l]))}
+let cells=[];
+function drawGrid(st){const sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ const cols=W>760?4:3,rows=Math.ceil(FAMS.length/cols),g=10,cw=(W-g*(cols-1))/cols,ch=(H-g*(rows-1))/rows;let o='';cells=[];
+ const order=CON.concat(FAMS.filter(f=>!CON.includes(f)));
+ order.forEach((fam,k)=>{const c=k%cols,r=Math.floor(k/cols),bx=c*(cw+g),by=r*(ch+g),on=st.hi==='con'?CON.includes(fam):!CON.includes(fam);
+  const p=plot(sv,{box:[bx,by,cw,ch],str:1,xr:[2760,3060],yr:[-0.01,ymax(fam)*1.1],series:series(fam,on?2:1.2).map(s=>Object.assign(s,{op:on?1:.25})),marks:[{x:2838,label:'',color:css('--met'),w:on?2:1}],xstep:100,m:{l:6,r:6,t:30,b:26},xfmt:x=>cw<200?'':fmt(x)});
+  o+=`<rect x="${bx}" y="${by}" width="${cw}" height="${ch}" rx="10" fill="${on?css('--soft'):'none'}" stroke="${on?(st.hi==='con'?css('--met'):css('--mut')):css('--line')}" stroke-width="${on?2:1}"/>`+p.s+`<text x="${bx+10}" y="${by+20}" font-size="15" font-weight="700" fill="${on?css('--ink'):css('--mut')}">${FAM[fam]}</text>`;
+  cells.push([bx,by,cw,ch,fam])});
+ sv.innerHTML=o;legend()}
+const dk=R.deck(steps,st=>{st.f==='grid'?drawGrid(st):drawOne(st)});
+$('sv').addEventListener('click',e=>{if(!cells.length||dk.i===0||dk.i===3)return;const r=$('sv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const c=cells.find(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);if(c){S.fam=c[4];location.hash='#e4';$('dots').children[3].click()}});
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)S.fam=b.dataset.f;if(b.dataset.l)S.on[b.dataset.l]=!S.on[b.dataset.l];dk.redraw()});
+
+}
+</script>
+</body>
+</html>

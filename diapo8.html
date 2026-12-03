@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapositiva 8 · Cuantificación y LOD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><span class="num">Diapositiva 8</span><h1>Cuantificación y límite de detección</h1><div class="dots" id="dots"></div></header>
+<main class="stage">
+<div class="figwrap"><div class="fig" id="fig"><svg id="sv" role="img" aria-label="Fracción de metanol medida frente a la nominal y explicación del límite de detección"></svg><div class="tip" id="tip"></div></div><div class="legend" id="leg"></div></div>
+<div class="side"><span class="step" id="stepn"></span><h2 id="st"></h2><p id="sp"></p><div class="ctrl" id="ctrl"></div><div class="notes" id="note"></div></div>
+</main>
+<footer class="nav"><button id="prev">← Anterior</button><button id="next" class="go">Siguiente →</button><span class="sp">→ ← cambian de escena · N notas · F pantalla completa</span><button id="notesb" aria-pressed="false">Notas (N)</button><button id="fsb">Pantalla completa (F)</button><a href="index.html">Índice</a></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+// Cuantificación y límite de detección|Fracción de metanol medida frente a la nominal y explicación del límite de detección|Diapositiva 8 · Cuantificación y LOD
+const {$,css,fmt,plot,FAM,CON,LV,LVN,LVV}=R;
+const NOM={'1_2':1/3,'1_1':1/2,'3_2':3/5,'2_1':2/3};const LVS=['1_2','1_1','3_2','2_1'];
+const pts=[];CON.forEach(f=>LVS.forEach(l=>{const F=RD.fits[f+'|'+l];if(F)pts.push([f,l,F.fc,F.r2])}));
+const stat=LVS.map(l=>{const v=pts.filter(p=>p[1]===l).map(p=>p[2]),m=v.reduce((a,b)=>a+b,0)/v.length,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));return[l,m,sd,v.length]});
+const ABV=[['Smirnoff Ice',0.045],['Vino',0.12],['Aguardiente',0.29],['Ron',0.35],['Whisky',0.40]];
+const S={a:0.29};
+const steps=[
+{t:'Medido frente a nominal',f:'sc',p:'En las 5 series con señal, la media de f<sub>Me</sub> sube con el metanol añadido: 33 → 43 %, 50 → 58 %, 60 → 65 %, 67 → 69 %.',n:'«En las 5 familias con señal, la fracción media sigue el orden del diseño.» No decir «el método mide bien el porcentaje»: ver la escena siguiente.'},
+{t:'La dispersión cuenta otra historia',f:'sc',sd:1,p:'A 60 y 67 % los licores coinciden (± 6 puntos). A 33 y 50 % la dispersión entre licores es enorme (± 35–42 puntos): unos dan 0 y otros 70 %.',n:'«A ≥ 60 % el error es de ≈ 5–8 puntos; a 33 y 50 % la dispersión entre licores es enorme.» Sin réplicas no podemos separar error de preparación y error de medida.'},
+{t:'Ojo: f<sub>Me</sub> no es % v/v',f:'abv',c:'',p:'f<sub>Me</sub> compara metanol con etanol y deja fuera el agua. En una mezcla ideal se esperaría f<sub>Me</sub> ≈ V/(V + a), con a la graduación del licor, no el valor nominal V/(1 + V).',n:'Pregunta probable de un físico. Respuesta: «f_Me es una fracción entre alcoholes; para pasar a % v/v hace falta calibrar con mezclas de concentración conocida en cada matriz». La cercanía de las medias a los valores nominales es en parte coincidencia.'},
+{t:'Límite de detección: no medible',f:'lod',big:'LOD = 3·σ<sub>blanco</sub> / pendiente',p:'Para medirlo hacen falta muestras con poco metanol y blancos repetidos. Nuestro nivel más bajo fue 33 % v/v: solo sabemos que el LOD está por debajo de eso.',n:'«No medible con estos datos (el nivel más bajo preparado fue 33 % v/v).» Literatura: 0,23–0,39 % v/v con Raman portátil y PLS (Ellis et al., 2019). No dar un número propio.'},
+{t:'Qué haría falta',f:'des',p:'Niveles bajos (0,1–5 %), al menos 3 réplicas por nivel, blancos repetidos y una calibración por tipo de licor. Con eso se obtendría la pendiente, σ y el LOD.',n:'Cierra con el trabajo futuro: el método funciona cualitativamente (ve el metanol en 5 series), pero el diseño experimental no permite cuantificar a niveles tóxicos reales (unos pocos %).'}];
+steps[2].init=()=>{$('ctrl').innerHTML=`<label class="sl" for="abv">Graduación del licor a: <b id="abvv"></b></label><input type="range" id="abv" min="0.04" max="0.45" step="0.005" value="${S.a}"><div class="seg">${ABV.map(([t,v])=>`<button data-a="${v}">${t} ${fmt(v*100,v<0.1?1:0)} %</button>`).join('')}</div><dl class="ro" id="ro"></dl><span class="sl">Graduaciones típicas del mercado; confirmen las de sus botellas.</span>`};
+const LC={'1_2':'#f4c27a','1_1':'#f0a03c','3_2':'#d9661a','2_1':'#a3330c'};
+function drawSc(st){plot($('sv'),{xr:[0,0.8],yr:[-0.03,1.08],xfmt:x=>fmt(x*100)+' %',xstep:0.1,xlabel:'Fracción nominal de metanol (v/v)',m:{l:56,t:20},yticks:[[0,'0 %'],[0.25,'25 %'],[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']],
+ extra:(X,Y)=>{let s=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0.8)}" y2="${Y(0.8)}" stroke="${css('--mut')}" stroke-dasharray="6 6" stroke-width="2"/><text x="${X(0.78)}" y="${Y(0.8)-10}" font-size="14" text-anchor="end" fill="${css('--mut')}">medido = nominal</text>`;
+  pts.forEach(([f,l,v,r2],k)=>{const jx=((k*37)%9-4)*0.004;s+=`<circle cx="${X(NOM[l]+jx)}" cy="${Y(v)}" r="7" fill="${LC[l]}" stroke="${css('--ink')}" stroke-width="1" opacity="${st.sd?.45:.9}"><title>${FAM[f]} · ${LVN[l]}: ${fmt(v*100,0)} %</title></circle>`});
+  stat.forEach(([l,m,sd])=>{const x=X(NOM[l]);if(st.sd)s+=`<line x1="${x}" x2="${x}" y1="${Y(Math.min(1.05,m+sd))}" y2="${Y(Math.max(-0.03,m-sd))}" stroke="${css('--ink')}" stroke-width="3"/><text x="${x+14}" y="${Y(m)-14}" font-size="16" font-weight="700" fill="${css('--ink')}">± ${fmt(sd*100,0)}</text>`;
+   s+=`<rect x="${x-9}" y="${Y(m)-9}" width="18" height="18" transform="rotate(45 ${x} ${Y(m)})" fill="${css('--ink')}"/>`});return s}});
+ $('leg').innerHTML=`<span>Círculos: cada serie con señal (pase el cursor para ver cuál). Rombos: media por nivel. Los dos puntos en 100 % son del vino (ajuste de baja calidad).${st.sd?' Barras: ± 1 desviación estándar.':''}</span>`}
+function drawAbv(){const a=S.a,V=[];for(let v=0;v<=2.001;v+=0.02)V.push(v);
+ plot($('sv'),{xr:[0,2],yr:[0,1.02],xstep:0.5,xfmt:v=>fmt(v,1)+' mL',xlabel:'Metanol añadido a 1 mL de licor',m:{l:56,t:20},yticks:[[0,'0 %'],[0.25,'25 %'],[0.5,'50 %'],[0.75,'75 %'],[1,'100 %']],
+  series:[{xs:V,y:V.map(v=>v/(1+v)),color:css('--mut'),w:3,dash:'8 6'},{xs:V,y:V.map(v=>v/(v+a)),color:css('--met'),w:4}],
+  extra:(X,Y)=>stat.map(([l,m])=>`<rect x="${X(LVV[l])-9}" y="${Y(m)-9}" width="18" height="18" transform="rotate(45 ${X(LVV[l])} ${Y(m)})" fill="${css('--ink')}"/>`).join('')});
+ $('leg').innerHTML=`<span><i style="background:${css('--mut')}"></i>Nominal v/v = V/(1+V)</span><span><i style="background:${css('--met')}"></i>f<sub>Me</sub> esperada = V/(V+a)</span><span>◆ medias medidas</span>`;
+ $('abvv').textContent=fmt(a*100,1)+' %';$('ro').innerHTML=`<dt>Con 0,5 mL: nominal</dt><dd>33 %</dd><dt>Con 0,5 mL: f<sub>Me</sub> esperada</dt><dd>${fmt(100*0.5/(0.5+a),0)} %</dd>`;
+ $('ctrl').querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===a))}
+function drawLod(){plot($('sv'),{xr:[0,70],yr:[0,1],xstep:10,xfmt:x=>x+' %',xlabel:'Metanol en la mezcla (% v/v)',m:{l:20,t:20},
+ extra:(X,Y)=>{let s=`<rect x="${X(0)}" y="${Y(1)}" width="${X(33)-X(0)}" height="${Y(0)-Y(1)}" fill="${css('--nar')}" opacity=".14"/><text x="${(X(0)+X(33))/2}" y="${Y(0.62)}" font-size="18" font-weight="700" text-anchor="middle" fill="${css('--nar')}">sin mezclas preparadas</text><text x="${(X(0)+X(33))/2}" y="${Y(0.62)+24}" font-size="16" text-anchor="middle" fill="${css('--ink')}">el LOD está en algún lugar aquí</text>`;
+  [33,50,60,67].forEach(v=>s+=`<circle cx="${X(v)}" cy="${Y(0.3)}" r="10" fill="${css('--g')}"/><text x="${X(v)}" y="${Y(0.3)+34}" font-size="15" text-anchor="middle" fill="${css('--ink')}">${v} %</text>`);
+  s+=`<text x="${X(50)}" y="${Y(0.3)-24}" font-size="16" font-weight="700" text-anchor="middle" fill="${css('--g')}">nuestros niveles</text>`;
+  s+=`<line x1="${X(0.3)}" x2="${X(0.3)}" y1="${Y(0.92)}" y2="${Y(0)}" stroke="${css('--mor')}" stroke-width="4"/><text x="${X(0.3)+10}" y="${Y(0.88)}" font-size="16" font-weight="700" fill="${css('--mor')}">literatura: 0,23–0,39 % (Ellis et al., 2019)</text>`;return s}});
+ $('leg').innerHTML='<span>Esquema: posiciones en el eje de concentración, no una medida.</span>'}
+function drawDes(){const sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const L=40,Rr=W-20,lg=v=>Math.log10(v),X=v=>L+(lg(v)-lg(0.05))/(lg(100)-lg(0.05))*(Rr-L);let o='';const mut=css('--mut');
+ [0.1,0.3,1,3,10,30,100].forEach(v=>o+=`<line x1="${X(v)}" x2="${X(v)}" y1="40" y2="${H-50}" stroke="${css('--line')}"/><text x="${X(v)}" y="${H-28}" font-size="14" text-anchor="middle" fill="${mut}">${fmt(v,v<1?1:0)} %</text>`);
+ o+=`<text x="${Rr}" y="${H-6}" font-size="13" text-anchor="end" fill="${mut}">metanol (% v/v, escala logarítmica)</text>`;
+ const row=(y,lab,vals,rep,c)=>{let s=`<text x="${L}" y="${y-30}" font-size="18" font-weight="700" fill="${c}">${lab}</text>`;vals.forEach(v=>{for(let r=0;r<rep;r++)s+=`<circle cx="${X(v)}" cy="${y+(r-(rep-1)/2)*16}" r="7" fill="${c}"/>`});return s};
+ o+=row(H*0.28,'Lo que hicimos: 4 niveles, 1 medida cada uno',[33,50,60,67],1,css('--mut'));
+ o+=row(H*0.66,'Lo que haría falta: niveles bajos, 3 réplicas',[0.1,0.25,0.5,1,2,5,10],3,css('--g'));
+ o+=`<rect x="${X(0.1)}" y="${H*0.66+34}" width="${X(5)-X(0.1)}" height="6" fill="${css('--sto')}" opacity=".5"/><text x="${X(0.6)}" y="${H*0.66+60}" font-size="14" text-anchor="middle" fill="${css('--sto')}">zona de interés práctico (≈ 0,1–5 %)</text>`;
+ sv.innerHTML=o;$('leg').innerHTML='<span>Más blancos repetidos (licor sin metanol) para estimar σ<sub>blanco</sub>.</span>'}
+const dk=R.deck(steps,st=>{if(st.big)$('sp').innerHTML=`<span class="big">${st.big}</span><br><br>${st.p}`;({sc:drawSc,abv:drawAbv,lod:drawLod,des:drawDes})[st.f](st)});
+$('ctrl').addEventListener('input',e=>{if(e.target.id==='abv'){S.a=+e.target.value;dk.redraw()}});
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.a){S.a=+b.dataset.a;$('abv').value=S.a;dk.redraw()}});
+
+}
+</script>
+</body>
+</html>

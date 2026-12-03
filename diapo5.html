@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapositiva 5 · Procesamiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><span class="num">Diapositiva 5</span><h1>Montaje y procesamiento de los espectros</h1><div class="dots" id="dots"></div></header>
+<main class="stage">
+<div class="figwrap"><div class="fig" id="fig"><svg id="sv" role="img" aria-label="Espectro de ron de Caldas con metanol en cada paso del procesamiento"></svg><div class="tip" id="tip"></div></div><div class="legend" id="leg"></div></div>
+<div class="side"><span class="step" id="stepn"></span><h2 id="st"></h2><p id="sp"></p><div class="ctrl" id="ctrl"></div><div class="notes" id="note"></div></div>
+</main>
+<footer class="nav"><button id="prev">← Anterior</button><button id="next" class="go">Siguiente →</button><span class="sp">→ ← cambian de escena · N notas · F pantalla completa</span><button id="notesb" aria-pressed="false">Notas (N)</button><button id="fsb">Pantalla completa (F)</button><a href="index.html">Índice</a></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+// Montaje y procesamiento de los espectros|Espectro de ron de Caldas con metanol en cada paso del procesamiento|Diapositiva 5 · Procesamiento
+const {$,css,fmt,plot,als,sg,hampel,FAM,LVN}=R;
+const dm=RD.demo,x0=dm.x0,dx=dm.dx;
+const DEMOS=[['agrojo2_1met','Aguardiente rojo + 2 mL'],['roncal1spuro1_1met','Ron de Caldas + 1 mL']];
+const S={demo:'agrojo2_1met',u:4,hampOn:false,win:9,llam:6,lp:-3,view:'base',l2:false,samp:'agrojo|2_1'};
+let raw,N,SPK,spiked,hamp,smooth,base=null,lastKey='';
+function setDemo(){raw=dm.y[S.demo].slice();N=raw.length;SPK=Math.round((1800-x0)/dx);spiked=raw.slice();spiked[SPK]+=Math.max(...raw)*0.6;spiked[SPK+1]+=Math.max(...raw)*0.15;hamp=hampel(spiked,5,S.u);smooth=sg(hampel(raw,5,4).y,9,3);lastKey=''}
+setDemo();
+const demoCtrl=()=>`<div class="seg">${DEMOS.map(([k,t])=>`<button data-dm="${k}" aria-pressed="${k===S.demo}">${t}</button>`).join('')}</div>`;
+function getBase(){const k=S.demo+'|'+S.llam+'|'+S.lp;if(k!==lastKey){base=als(smooth,10**S.llam,10**S.lp);lastKey=k}return base}
+const SAMPS=[['agrojo|2_1','Aguardiente rojo · 67 %'],['roncal1spuro|1_1','Ron de Caldas · 50 %'],['whipuro1s|1_2','Whisky · 33 %'],['agazul|1_1','Aguardiente azul · 50 %']];
+const steps=[
+{t:'El espectro crudo',f:'raw',c:demoCtrl(),p:'Así sale del espectrómetro: picos finos (Raman) montados sobre una joroba ancha (sobre todo fluorescencia). Compara: en el ron de Caldas la joroba casi tapa los picos.',n:'«Medimos 11 bebidas comerciales, puras y con 0,5, 1, 1,5 y 2 mL de metanol por mL de licor.» Espectrómetro dispersivo de 2048 canales, 0–4300 cm⁻¹, paso ≈ 2,1 cm⁻¹. 58 espectros, uno por muestra.'},
+{t:'Paso 1: rayos cósmicos (Hampel)',f:'hamp',c:'<div class="seg"><button data-h="1" id="hb">Aplicar el filtro</button></div><label class="sl" for="u">Umbral: <b id="uv"></b> × MAD</label><input type="range" id="u" min="2" max="10" step="0.5" value="4"><dl class="ro" id="ro"></dl>',p:'Cada punto se compara con la mediana de sus 10 vecinos. Si se aleja más de 4 veces la dispersión típica (MAD), se reemplaza por la mediana.',n:'Un rayo cósmico que golpea el CCD deja un pico de un solo canal. En nuestros datos eran pocos y pequeños; el pico de este ejemplo está agregado para que se vea (está marcado como simulado).'},
+{t:'Paso 1: suavizado Savitzky–Golay',f:'sg',c:'<label class="sl" for="win">Ventana: <b id="winv"></b> puntos (≈ <span id="wcm"></span> cm⁻¹), polinomio de grado 3</label><input type="range" id="win" min="5" max="41" step="2" value="9">',p:'En cada ventana de 9 puntos se ajusta un polinomio de grado 3 y se toma su valor central. Quita ruido sin aplastar los picos.',n:'Usamos ventana 9 y grado 3. Si la ventana es muy grande, los picos se achatan: muévela a 31 y mira el 2838.'},
+{t:'Paso 2: línea base ALS',f:'als',c:demoCtrl()+'<div class="seg"><button data-view="base" id="vb1">Ver la base</button><button data-view="cor" id="vb2">Ver el resultado</button></div><label class="sl" for="llam">Rigidez λ = 10^<b id="llv"></b></label><input type="range" id="llam" min="2" max="9" step="0.5" value="6"><label class="sl" for="lp">Asimetría p = 10^<b id="lpv"></b></label><input type="range" id="lp" min="-4" max="-0.5" step="0.25" value="-3"><div class="seg"><button data-nb="1">Valores del notebook (λ = 10⁶, p = 0,001)</button></div>',p:'Una curva suave que se apoya por debajo de los picos: los puntos que quedan encima casi no cuentan (peso p), los de abajo sí (1 − p). Se resta y quedan solo las bandas.',n:'Analogía: una cuerda tensa lanzada sobre el espectro que se apoya en el «suelo» sin trepar por los picos. λ = tensión de la cuerda. Si λ es pequeña, la base sube por los picos y los recorta: pruébalo.'},
+{t:'Normalización L2',f:'l2',c:'<div class="seg"><button data-l2="0" id="l20">Antes</button><button data-l2="1" id="l21">Después</button></div>',p:'Cada espectro se divide por su norma √Σy². Dos medidas de la misma mezcla con distinta cantidad de señal quedan iguales: se compara la forma, no la cantidad.',n:'Se usa para el PCA y para comparar formas. Muestras casi sin señal (agua, cubeta vacía) se ven ruidosas tras normalizar porque se divide por una norma pequeña.'},
+{t:'Paso 3: cuantificación NNLS',f:'nnls',c:`<div class="seg">${SAMPS.map(([k,t])=>`<button data-sm="${k}">${t}</button>`).join('')}</div><dl class="ro" id="ro"></dl>`,big:'muestra ≈ c<sub>Et</sub>·etanol + c<sub>Me</sub>·metanol',p:'En la región C–H (2700–3060 cm⁻¹) se busca cuánto etanol y cuánto metanol puros hacen falta, sin cantidades negativas.',n:'«En la región C–H escribimos cada espectro como una suma de los espectros de etanol y metanol puros, con coeficientes no negativos; eso se llama NNLS. De ahí sale la fracción de metanol f_Me, a la que le descontamos la del licor puro de la misma marca.» El ajuste incluye un fondo suave (polinomio de grado 2).'},
+{t:'Paso 4: exploración con PCA',f:'pca',p:'Resume cada espectro de ~1500 canales en 2 números. Los espectros se agrupan sobre todo por licor; los adulterados con señal se acercan al metanol puro.',n:'«Y cuarto, exploramos el conjunto completo con análisis de componentes principales.» Es exploratorio: no lo usamos para afirmar detección (el k-NN del notebook era circular).'}];
+
+function drawRaw(st){const sv=$('sv'),C=css('--ink');let y=raw,extra=null,ser=[],xr=[300,3500];
+ if(st.f==='hamp'){hamp=hampel(spiked,5,S.u);y=S.hampOn?hamp.y:spiked;xr=[1600,2000];
+  extra=(X,Y)=>{let s='';if(!S.hampOn){s+=`<circle cx="${X(x0+SPK*dx)}" cy="${Y(spiked[SPK])}" r="16" fill="none" stroke="${css('--sto')}" stroke-width="3"/><text x="${X(x0+SPK*dx)+22}" y="${Y(spiked[SPK])+6}" font-size="16" font-weight="700" fill="${css('--sto')}">pico cósmico (simulado)</text>`}
+   for(const i of hamp.idx){if(x0+i*dx<xr[0]||x0+i*dx>xr[1])continue;s+=`<circle cx="${X(x0+i*dx)}" cy="${Y(S.hampOn?hamp.y[i]:spiked[i])}" r="6" fill="${css('--nar')}"/>`}return s};
+  ser=[{y,x0,dx,color:C,w:2}]}
+ else if(st.f==='sg'){xr=[2780,2990];const sm=sg(hampel(raw,5,4).y,S.win,3);ser=[{y:raw,x0,dx,color:css('--mut'),w:1.3,op:.8},{y:sm,x0,dx,color:css('--g'),w:3}];
+  $('leg').innerHTML=`<span><i style="background:${css('--mut')}"></i>Crudo</span><span><i style="background:${css('--g')}"></i>Suavizado</span>`}
+ else{const b=getBase();ser=[{y:raw,x0,dx,color:C,w:2},{y:b,x0,dx,color:css('--nar'),w:0,fill:.18}];extra=(X,Y)=>`<text x="${X(2000)}" y="${Y(b[Math.round((2000-x0)/dx)]*0.5)}" font-size="18" font-weight="700" text-anchor="middle" fill="${css('--nar')}">fondo ancho = fluorescencia</text><text x="${X(2800)}" y="${Y(Math.max(...raw))+4}" font-size="18" font-weight="700" text-anchor="end" fill="${css('--g')}">picos finos = Raman →</text>`}
+ let ym=0,yn=1e9;ser.forEach(r=>r.y.forEach((v,i)=>{const x=x0+i*dx;if(x>=xr[0]&&x<=xr[1]){ym=Math.max(ym,v);yn=Math.min(yn,v)}}));
+ plot(sv,{xr,yr:[Math.min(0,yn),ym*1.08],series:ser,marks:st.f==='raw'?[]:[{x:2838,label:'2838',color:css('--met'),anchor:'end'},{x:2932,label:'2932',color:css('--et'),anchor:'start'}],xlabel:'Desplazamiento Raman (cm⁻¹)',extra,m:{t:40}});
+ if(st.f==='hamp'){$('ro').innerHTML=`<dt>Puntos marcados</dt><dd>${hamp.idx.length}</dd>`;$('uv').textContent=fmt(S.u,1);$('hb').textContent=S.hampOn?'Ver sin filtrar':'Aplicar el filtro';$('leg').innerHTML='<span>Zoom 1600–2000 cm⁻¹. Puntos naranja = marcados por el filtro.</span>'}
+ if(st.f==='sg'){$('winv').textContent=S.win;$('wcm').textContent=fmt(S.win*dx,0)}
+ if(st.f==='raw')$('leg').innerHTML=`<span><i style="background:${css('--nar')};height:10px;opacity:.4"></i>Fondo estimado (se quita en el paso 2)</span><span>Tal como sale del equipo (cuentas)</span>`;$('ctrl').querySelectorAll('[data-dm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dm===S.demo))}
+function drawALS(){const sv=$('sv'),b=getBase(),cor=smooth.map((v,i)=>v-b[i]);
+ if(S.view==='base'){plot(sv,{xr:[300,3500],yr:[0,Math.max(...smooth)*1.08],series:[{y:smooth,x0,dx,color:css('--ink'),w:2},{y:b,x0,dx,color:css('--nar'),w:4}],xlabel:'Desplazamiento Raman (cm⁻¹)'});
+  $('leg').innerHTML=`<span><i style="background:${css('--ink')}"></i>Espectro suavizado</span><span><i style="background:${css('--nar')}"></i>Línea base ALS</span>`}
+ else{plot(sv,{xr:[300,3500],yr:[Math.min(-50,...cor),Math.max(...cor)*1.1],series:[{y:cor,x0,dx,color:css('--g'),w:2.2}],marks:[{x:1033,label:'1033',color:css('--met'),anchor:'start'},{x:2838,label:'2838',color:css('--met'),anchor:'end'}],xlabel:'Desplazamiento Raman (cm⁻¹)',m:{t:40}});
+  $('leg').innerHTML=`<span><i style="background:${css('--g')}"></i>Espectro − base: solo bandas Raman</span>`}
+ $('ctrl').querySelectorAll('[data-dm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dm===S.demo));$('llv').textContent=fmt(S.llam,1);$('lpv').textContent=fmt(S.lp,2);$('vb1').setAttribute('aria-pressed',S.view==='base');$('vb2').setAttribute('aria-pressed',S.view==='cor')}
+function drawL2(){const b=getBase(),cor=smooth.map((v,i)=>v-b[i]),cor2=cor.map(v=>v*0.4);
+ const nr=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0)),A=S.l2?cor.map(v=>v/nr(cor)):cor,B=S.l2?cor2.map(v=>v/nr(cor2)):cor2;
+ plot($('sv'),{xr:[300,3500],yr:[Math.min(...A,...B)*1.1,Math.max(...A)*1.1],series:[{y:A,x0,dx,color:css('--g'),w:4,op:.55},{y:B,x0,dx,color:css('--mor'),w:1.8}],xlabel:'Desplazamiento Raman (cm⁻¹)'});
+ $('leg').innerHTML=`<span><i style="background:${css('--g')}"></i>Medida A</span><span><i style="background:${css('--mor')}"></i>Medida B: misma mezcla, 40 % de la señal (ejemplo)</span>`;
+ $('l20').setAttribute('aria-pressed',!S.l2);$('l21').setAttribute('aria-pressed',S.l2)}
+function drawNNLS(){const F=RD.fits[S.samp],[fx0,fdx]=RD.fitx,fam=S.samp.split('|')[0],P0=RD.fits[fam+'|puro'];
+ const ser=[{y:F.ee,x0:fx0,dx:fdx,color:css('--et'),w:2.2,dash:'6 4'},{y:F.mm,x0:fx0,dx:fdx,color:css('--met'),w:2.2,dash:'6 4'},{y:F.ys,x0:fx0,dx:fdx,color:css('--ink'),w:3},{y:F.pr,x0:fx0,dx:fdx,color:css('--sto'),w:2}];
+ const all=[].concat(F.ys,F.pr,F.ee,F.mm);
+ plot($('sv'),{xr:[2700,3060],yr:[Math.min(...all),Math.max(...all)*1.1],series:ser,marks:[{x:2838,label:'2838',color:css('--met'),anchor:'end'},{x:2932,label:'2932',color:css('--et'),anchor:'start'}],xlabel:'Desplazamiento Raman (cm⁻¹)',m:{t:40}});
+ $('leg').innerHTML=`<span><i style="background:${css('--ink')}"></i>Muestra</span><span><i style="background:${css('--sto')}"></i>Ajuste NNLS</span><span><i style="background:${css('--et')}"></i>Parte de etanol</span><span><i style="background:${css('--met')}"></i>Parte de metanol</span>`;
+ $('ro').innerHTML=`<dt>c<sub>Et</sub> · c<sub>Me</sub></dt><dd>${fmt(F.ce,2)} · ${fmt(F.cm,2)}</dd><dt>f<sub>Me</sub> = c<sub>Me</sub>/(c<sub>Me</sub>+c<sub>Et</sub>)</dt><dd>${fmt(100*F.f,1)} %</dd><dt>f<sub>Me</sub> del licor puro</dt><dd>${fmt(100*P0.f,1)} %</dd><dt>Corregida (f−f<sub>puro</sub>)/(1−f<sub>puro</sub>)</dt><dd>${fmt(100*F.fc,1)} %</dd><dt>Calidad del ajuste R²</dt><dd>${fmt(F.r2,3)}</dd>`;
+ $('ctrl').querySelectorAll('[data-sm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sm===S.samp))}
+function drawPCA(){const sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const p=RD.pca.p;
+ const xs=p.map(r=>r[1]),ys=p.map(r=>r[2]),[a,b]=[Math.min(...xs),Math.max(...xs)],[c,d]=[Math.min(...ys),Math.max(...ys)];
+ const m=50,X=v=>m+(v-a)/(b-a)*(W-2*m),Y=v=>H-m-(v-c)/(d-c)*(H-2*m);let o='';const mut=css('--mut');
+ o+=`<line x1="${m}" x2="${W-m}" y1="${H-m+10}" y2="${H-m+10}" stroke="${css('--line')}"/><text x="${W-m}" y="${H-12}" font-size="14" text-anchor="end" fill="${mut}">PC1 (${fmt(RD.pca.ve[0]*100,0)} % de la varianza)</text><text x="12" y="24" font-size="14" fill="${mut}">PC2 (${fmt(RD.pca.ve[1]*100,0)} %)</text>`;
+ for(const [n,px,py,fc] of p){let col=mut,r=6,lab='';if(n.startsWith('calib_')){col=css('--g');r=9;lab=n==='calib_isop'?'':n==='calib_etil'?'etanol (e «isop»)':n.slice(6)}
+  else if(fc>=0.15)col=css('--met')
+  o+=`<circle cx="${X(px)}" cy="${Y(py)}" r="${r}" fill="${col}" opacity=".85"/>`;if(lab)o+=`<text x="${X(px)+12}" y="${Y(py)+5}" font-size="15" font-weight="700" fill="${col}">${lab}</text>`}
+ sv.innerHTML=o;$('leg').innerHTML=`<span><i style="background:${css('--met')}"></i>Metanol detectado (f ≥ 15 %)</span><span><i style="background:${mut}"></i>Sin evidencia</span><span><i style="background:${css('--g')}"></i>Patrones</span>`}
+const dk=R.deck(steps,st=>{if(st.big)$('sp').innerHTML=`<span class="big">${st.big}</span><br><br>${st.p}`;
+ ({raw:drawRaw,hamp:drawRaw,sg:drawRaw,als:drawALS,l2:drawL2,nnls:drawNNLS,pca:drawPCA})[st.f](st)});
+$('ctrl').addEventListener('input',e=>{const t=e.target;if(t.id==='u')S.u=+t.value;if(t.id==='win')S.win=+t.value;if(t.id==='llam')S.llam=+t.value;if(t.id==='lp')S.lp=+t.value;dk.redraw()});
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.dm){S.demo=d.dm;setDemo()}if(d.h)S.hampOn=!S.hampOn;if(d.view)S.view=d.view;if(d.l2)S.l2=d.l2==='1';if(d.sm)S.samp=d.sm;
+ if(d.nb){S.llam=6;S.lp=-3;$('llam').value=6;$('lp').value=-3}dk.redraw()});
+
+}
+</script>
+</body>
+</html>

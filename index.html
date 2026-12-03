@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raman · metanol en licores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{display:block}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.hero h1{font-size:clamp(32px,4.6vw,50px);margin-bottom:12px}
+.hero p{font-size:19px;color:var(--mut);max-width:62ch;margin:0}
+.list{display:grid;gap:14px;margin-top:32px}
+.item{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:18px;align-items:center;border:1px solid var(--line);border-left:8px solid var(--g);border-radius:14px;padding:16px 18px}
+.item .n{font-family:"Roboto Slab",serif;font-weight:700;font-size:44px;color:var(--g);line-height:1;text-align:center}
+.item .n small{display:block;font:600 13px "Open Sans",sans-serif;color:var(--mut)}
+.item h2{font-size:24px;margin-bottom:4px}.item h2 a{color:var(--ink);text-decoration:none}.item h2 a:hover{color:var(--g)}
+.item p{margin:0;color:var(--mut);font-size:16px}
+.item code{font-size:14px;color:var(--ink)}
+.acts{display:flex;flex-direction:column;gap:6px}
+.acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--g);color:#fff;text-decoration:none;font-weight:700}
+.keys{margin-top:28px;font-size:16px;color:var(--mut)}
+@media(max-width:700px){.item{grid-template-columns:70px minmax(0,1fr)}.item .n{font-size:32px}.acts{grid-column:1/-1;flex-direction:row}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<h1>Detección de metanol en licores con espectroscopía Raman</h1>
+<p>Apoyo interactivo para la sustentación. Cada página corresponde a una diapositiva: ábrela desde el enlace insertado en la presentación y avanza con la flecha →.</p>
+</div>
+<div class="list" id="list"></div>
+<p class="keys">En cada página: → o espacio avanza, ← retrocede, N muestra las notas de qué decir, F pone pantalla completa. Añade #e3 al final del enlace para abrir directamente en la escena 3.</p>
+</div>
+<script>
+{
+const P=[[4,'diapo4.html','Fundamento: huellas Raman','Niveles de energía, Rayleigh, Stokes y anti-Stokes; las bandas de metanol, etanol y agua; por qué 2838 cm⁻¹.',8],
+[5,'diapo5.html','Montaje y procesamiento','Espectro crudo, Hampel, Savitzky–Golay, línea base ALS con controles, normalización L2, NNLS y PCA.',7],
+[6,'diapo6.html','Resultado 1: la banda de 2838 cm⁻¹','La región C–H de las 11 bebidas: 5 con señal y 6 sin cambio.',4],
+[7,'diapo7.html','Resultado 2: fracción de metanol','Qué es f_Me, la corrección con el licor puro y el mapa con el ajuste de cada casilla.',5],
+[8,'diapo8.html','Cuantificación y límite de detección','Medido frente a nominal, por qué f_Me no es % v/v y por qué el LOD no es medible.',5]];
+const base=location.href.replace(/[^/]*$/,'');
+document.getElementById('list').innerHTML=P.map(([n,u,t,d,e])=>`<div class="item"><div class="n">${n}<small>diapositiva</small></div><div><h2><a href="${u}">${t}</a></h2><p>${d} ${e} escenas.</p><p><code>${base}${u}</code></p></div><div class="acts"><a href="${u}">Abrir</a><button data-u="${base}${u}">Copiar enlace</button></div></div>`).join('');
+document.getElementById('list').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.u);b.textContent='Copiado'}catch(err){b.textContent='Selecciona el texto de arriba'}setTimeout(()=>b.textContent='Copiar enlace',1800)});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapositiva 7 · Fracción de metanol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><span class="num">Diapositiva 7</span><h1>Resultado 2: fracción de metanol f_Me</h1><div class="dots" id="dots"></div></header>
+<main class="stage">
+<div class="figwrap"><div class="fig" id="fig"><svg id="sv" role="img" aria-label="Mapa de la fracción de metanol por bebida y nivel, con el ajuste NNLS de cada muestra"></svg><div class="tip" id="tip"></div></div><div class="legend" id="leg"></div></div>
+<div class="side"><span class="step" id="stepn"></span><h2 id="st"></h2><p id="sp"></p><div class="ctrl" id="ctrl"></div><div class="notes" id="note"></div></div>
+</main>
+<footer class="nav"><button id="prev">← Anterior</button><button id="next" class="go">Siguiente →</button><span class="sp">→ ← cambian de escena · N notas · F pantalla completa</span><button id="notesb" aria-pressed="false">Notas (N)</button><button id="fsb">Pantalla completa (F)</button><a href="index.html">Índice</a></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+// Resultado 2: fracción de metanol f_Me|Mapa de la fracción de metanol por bebida y nivel, con el ajuste NNLS de cada muestra|Diapositiva 7 · Fracción de metanol
+const {$,css,fmt,plot,FAM,FAMS,CON,LV,LVN}=R;
+const S={sel:'agrojo|2_1'};
+const steps=[
+{t:'¿Qué es f<sub>Me</sub>?',f:'fit',big:'f<sub>Me</sub> = c<sub>Me</sub> / (c<sub>Me</sub> + c<sub>Et</sub>)',p:'El ajuste NNLS dice cuánto espectro de metanol puro (c<sub>Me</sub>) y de etanol puro (c<sub>Et</sub>) hace falta. f<sub>Me</sub> es la parte de metanol entre los dos alcoholes. El agua no entra.',n:'Ejemplo: aguardiente rojo con 2 mL de metanol. Decir siempre «fracción de metanol entre los alcoholes», no «porcentaje de metanol en la botella».'},
+{t:'Se descuenta el licor puro',f:'fit',big:'f<sub>corr</sub> = (f − f<sub>puro</sub>) / (1 − f<sub>puro</sub>)',p:'Aunque un licor no tenga metanol, el ajuste puede darle un poco (su espectro no es exactamente etanol + agua). Ese valor del licor puro se resta.',n:'«…a la que le descontamos la del licor puro de la misma marca.» Los valores negativos se llevan a 0.'},
+{t:'El mapa: 5 de 11 con metanol',f:'map',hi:'con',p:'Cada fila es una bebida y cada columna un nivel de metanol añadido. Al nivel de 67 %: 73 % aguardiente rojo, 69 % Ice y 72 % whisky.',n:'«Cinco de once series muestran metanol.» Señalar las filas naranjas.'},
+{t:'6 de 11 sin cambio',f:'map',hi:'sin',p:'En seis series la fracción es ≤ 7 % en todos los niveles, igual que el licor puro. El problema está en la preparación o el registro, no en el espectrómetro.',n:'«El problema está en la preparación o el registro de las mezclas (unidades, mezclado o archivos cruzados).» Argumento: en las otras cinco series el mismo método sí ve el metanol a esos niveles.'},
+{t:'Toca una celda',f:'both',p:'Toca cualquier casilla para ver su ajuste NNLS y la calidad R². El asterisco marca ajustes de baja calidad (R² < 0,6): valor solo orientativo.',n:'El vino llega a 100 % en dos niveles con R² ≈ 0,56: es ruido, no una medida fiable. Decirlo antes de que lo pregunten.'}];
+const COL=['#fff7ec','#fdd49e','#fc8d59','#d7301f','#7f0000'];
+function heat(v){if(v==null)return css('--line');const t=Math.max(0,Math.min(1,v))*4,i=Math.min(3,Math.floor(t)),f=t-i;const a=COL[i],b=COL[i+1];
+ const h=s=>[1,3,5].map(k=>parseInt(s.slice(k,k+2),16));const A=h(a),B=h(b);return`rgb(${A.map((x,j)=>Math.round(x+(B[j]-x)*f)).join(',')})`}
+let hit=[];
+function mapStr(bx,by,W,H,hi){const order=CON.concat(FAMS.filter(f=>!CON.includes(f))),lw=Math.min(170,W*0.32),top=34,cw=(W-lw)/LV.length,rh=(H-top)/order.length;let o='';hit=[];
+ LV.forEach((l,j)=>o+=`<text x="${bx+lw+cw*(j+.5)}" y="${by+22}" font-size="15" font-weight="700" text-anchor="middle" fill="${css('--mut')}">${LVN[l]}</text>`);
+ order.forEach((fam,i)=>{const on=!hi||(hi==='con'?CON.includes(fam):!CON.includes(fam)),y=by+top+i*rh;
+  o+=`<text x="${bx+lw-10}" y="${y+rh/2+5}" font-size="${rh<26?13:15}" text-anchor="end" font-weight="${on?700:400}" fill="${on?css('--ink'):css('--mut')}">${FAM[fam]}</text>`;
+  LV.forEach((l,j)=>{const F=RD.fits[fam+'|'+l],x=bx+lw+j*cw,sel=S.sel===fam+'|'+l;
+   const v=F?(l==='puro'?0:F.fc):null;o+=`<rect x="${x+2}" y="${y+2}" width="${cw-4}" height="${rh-4}" rx="5" fill="${heat(v)}" opacity="${on?1:.25}" ${sel?`stroke="${css('--ink')}" stroke-width="3"`:''}/>`;
+   if(F){const txt=fmt(100*v,0)+(F.r2<0.6&&l!=='puro'?'*':'');o+=`<text x="${x+cw/2}" y="${y+rh/2+5}" font-size="${rh<26?12:15}" font-weight="700" text-anchor="middle" fill="${v>0.45?'#fff':'#3a2a1a'}" opacity="${on?1:.35}">${txt}</text>`;hit.push([x,y,cw,rh,fam+'|'+l])}})});
+ return o}
+function fitStr(box){const F=RD.fits[S.sel],[fx0,fdx]=RD.fitx,all=[].concat(F.ys,F.pr,F.ee,F.mm);
+ return plot($('sv'),{box,str:1,xr:[2700,3060],yr:[Math.min(...all),Math.max(...all)*1.12],series:[{y:F.ee,x0:fx0,dx:fdx,color:css('--et'),w:2,dash:'6 4'},{y:F.mm,x0:fx0,dx:fdx,color:css('--met'),w:2,dash:'6 4'},{y:F.ys,x0:fx0,dx:fdx,color:css('--ink'),w:2.6},{y:F.pr,x0:fx0,dx:fdx,color:css('--sto'),w:1.8}],marks:[{x:2838,label:'2838',color:css('--met'),anchor:'end'}],xstep:100,m:{t:72},
+  extra:(X,Y,W)=>{const [fam,l]=S.sel.split('|');return`<text x="${W-10}" y="18" font-size="17" font-weight="700" text-anchor="end" fill="${css('--ink')}">${FAM[fam]} · ${LVN[l]}</text><text x="${W-10}" y="38" font-size="15" text-anchor="end" fill="${css('--mut')}">f corregida ${fmt(100*F.fc,0)} % · R² = ${fmt(F.r2,2)}</text>`}}).s}
+function legFit(){return`<span><i style="background:${css('--ink')}"></i>Muestra</span><span><i style="background:${css('--sto')}"></i>Ajuste</span><span><i style="background:${css('--et')}"></i>Etanol</span><span><i style="background:${css('--met')}"></i>Metanol</span>`}
+function legMap(){return`<span>Fracción de metanol corregida (%). Blanco = 0, rojo oscuro = 100. * = ajuste de baja calidad. Gris = no medido.</span>`}
+const dk=R.deck(steps,(st,si)=>{const sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;if(st.big)$('sp').innerHTML=`<span class="big">${st.big}</span><br><br>${st.p}`;
+ if(st.f!=='both'&&st.f!=='map')S.sel='agrojo|2_1';
+ if(st.f==='fit'){sv.innerHTML=fitStr([0,0,W,H]);$('leg').innerHTML=legFit();
+  const F=RD.fits[S.sel],P=RD.fits['agrojo|puro'];$('ctrl').innerHTML=`<dl class="ro"><dt>c<sub>Et</sub></dt><dd>${fmt(F.ce,2)}</dd><dt>c<sub>Me</sub></dt><dd>${fmt(F.cm,2)}</dd><dt>f<sub>Me</sub></dt><dd>${fmt(100*F.f,1)} %</dd>${si===1?`<dt>f del licor puro</dt><dd>${fmt(100*P.f,1)} %</dd><dt>f corregida</dt><dd>${fmt(100*F.fc,1)} %</dd>`:''}</dl>`}
+ else if(st.f==='map'){sv.innerHTML=mapStr(0,0,W,H,st.hi);$('leg').innerHTML=legMap()}
+ else{const wide=W>760;if(wide){sv.innerHTML=mapStr(0,0,W*0.55,H)+fitStr([W*0.58,0,W*0.42,H])}else{sv.innerHTML=mapStr(0,0,W,H*0.56)+fitStr([0,H*0.6,W,H*0.4])}
+  $('leg').innerHTML=legMap()+legFit()}});
+$('sv').addEventListener('click',e=>{const r=$('sv').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,c=hit.find(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
+ if(c){S.sel=c[4];if(dk.i!==4)$('dots').children[4].click();else dk.redraw()}});
+$('sv').style.cursor='pointer';
+
+}
+</script>
+</body>
+</html>

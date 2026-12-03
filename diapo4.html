@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapositiva 4 · Fundamento Raman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top"><span class="num">Diapositiva 4</span><h1>Fundamento: huellas Raman</h1><div class="dots" id="dots"></div></header>
+<main class="stage">
+<div class="figwrap"><div class="fig" id="fig"><svg id="sv" role="img" aria-label="Diagrama de niveles de energía y espectros de los patrones"></svg><div class="tip" id="tip"></div></div><div class="legend" id="leg"></div></div>
+<div class="side"><span class="step" id="stepn"></span><h2 id="st"></h2><p id="sp"></p><div class="ctrl" id="ctrl"></div><div class="notes" id="note"></div></div>
+</main>
+<footer class="nav"><button id="prev">← Anterior</button><button id="next" class="go">Siguiente →</button><span class="sp">→ ← cambian de escena · N notas · F pantalla completa</span><button id="notesb" aria-pressed="false">Notas (N)</button><button id="fsb">Pantalla completa (F)</button><a href="index.html">Índice</a></footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+// Fundamento: huellas Raman|Diagrama de niveles de energía y espectros de los patrones|Diapositiva 4 · Fundamento Raman
+const {$,css,fmt,plot}=R,EV=1.239842e-4,HCK=1.438777;
+const S={vib:2838,lam:532,show:{etil:1,metanol:1,agua:1}};
+const VIB=[[1033,'C–O metanol'],[2838,'CH₃ metanol'],[882,'C–C–O etanol'],[2932,'CH₂ etanol'],[3400,'O–H agua']];
+const lamS=()=>1e7/(1e7/S.lam-S.vib),lamA=()=>1e7/(1e7/S.lam+S.vib);
+const vibCtrl=()=>`<label class="sl" for="vib">Vibración: <b id="vibv">${S.vib} cm⁻¹</b></label><input type="range" id="vib" min="300" max="3600" value="${S.vib}"><div class="seg">${VIB.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===S.vib}">${v} · ${t}</button>`).join('')}</div><dl class="ro" id="ro"></dl>`;
+const stdCtrl=()=>`<div class="seg">${[['metanol','Metanol'],['etil','Etanol'],['agua','Agua']].map(([k,t])=>`<button data-s="${k}" aria-pressed="${!!S.show[k]}">${t}</button>`).join('')}</div>`;
+const steps=[
+{t:'La luz llega en fotones',f:'lev',vis:['in'],p:'El láser ilumina la muestra. Cada fotón trae una energía fija: para un láser verde de 532 nm, 2,33 eV.',n:'«Un recordatorio rápido de la física. Cuando un láser ilumina la muestra…» El fotón empuja la nube de electrones hasta un estado virtual: no es un nivel real de la molécula.'},
+{t:'Casi todo sale igual: Rayleigh',f:'lev',vis:['ray'],p:'La molécula vuelve al mismo nivel. El fotón sale con la misma energía del láser. Un filtro lo bloquea antes del detector.',n:'«…casi toda la luz dispersada sale con la misma energía; es la dispersión Rayleigh.» Decir «dispersada»: la mayor parte de la luz se transmite.'},
+{t:'Una fracción mínima pierde energía: Stokes',f:'lev',vis:['ray','sto'],big:'E<sub>salida</sub> = E<sub>láser</sub> − E<sub>vibración</sub>',p:'Uno de cada millón de fotones dispersados deja a la molécula vibrando y sale con menos energía, corrido al rojo.',n:'«Una fracción muy pequeña, del orden de un fotón por millón o menos, sale con menos energía: la diferencia es exactamente la energía de una vibración molecular.»'},
+{t:'Anti-Stokes: existe, pero es muy débil',f:'lev',vis:['ray','sto','anti'],p:'Necesita moléculas que ya estén vibrando. A temperatura ambiente casi no hay: por eso medimos solo el lado Stokes.',n:'Si preguntan: la razón anti-Stokes/Stokes a 2838 cm⁻¹ es ~10⁻⁶ (Boltzmann).'},
+{t:'El corrimiento es la huella',f:'lev',vis:['sto'],c:vibCtrl(),p:'El desplazamiento Raman, en cm⁻¹, es la energía de la vibración. Cada enlace tiene la suya. Prueba con las bandas del proyecto.',n:'«Ese corrimiento, medido en números de onda, es el desplazamiento Raman, y cada molécula tiene su propio patrón.» El desplazamiento no depende del láser.'},
+{t:'Nuestros patrones medidos',f:'spec',xr:[300,3600],c:stdCtrl(),p:'Espectros de metanol, etanol y agua puros, sin fondo y normalizados. Son las referencias, no licores.',n:'«Aquí están nuestros patrones medidos.» Si preguntan: son calib_metanol, calib_etil y calib_agua; el patrón «isop» resultó ser etanol y no se usó.'},
+{t:'Dos bandas que solo tiene el metanol',f:'spec',xr:[300,3600],mk:1,c:stdCtrl(),p:'Metanol: 1033 cm⁻¹ (C–O) y 2838 cm⁻¹ (CH₃ simétrico). Etanol: 882 y 2932. Agua: banda ancha cerca de 3400.',n:'«El metanol tiene dos bandas que el etanol no tiene: 1033, del estiramiento C–O, y 2838, del estiramiento simétrico del CH₃.»'},
+{t:'Por qué buscamos en 2838',f:'zoom',p:'El 1033 queda a ~17 cm⁻¹ del doblete del etanol. El 2838 está a ~40 cm⁻¹ y es más intenso. Por eso cuantificamos en la región C–H.',n:'«La banda de 1033 queda pegada al doblete del etanol, mientras que la de 2838 está más aislada.» Matiz: aislada no es sin solapamiento; por eso se ajusta toda la región (NNLS).'}];
+
+function wl(l){if(l<380)return'#7a3fb0';if(l>750)return'#8a1c1c';let r=0,g=0,b=0;
+ if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else r=1;
+ const f=x=>Math.round(230*x);return`rgb(${f(r)},${f(g)},${f(b)})`}
+function arrow(x1,y1,x2,y2,c,w=4){const id='a'+c.replace(/[^a-z0-9]/gi,'');return`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker></defs><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#${id})"/>`}
+function drawLev(st){const sv=$('sv'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;
+ const ink=css('--ink'),mut=css('--mut'),E0=1e7/S.lam*EV,Ev=S.vib*EV,base=H-60,sc=(H-110)/(E0+Ev*1.05),y=E=>base-E*sc;
+ let o='';for(let v=0;v<4;v++){const yy=y(v*Ev);if(yy<y(E0)+20&&v)break;o+=`<line x1="80" x2="${W-10}" y1="${yy}" y2="${yy}" stroke="${v?mut:ink}" stroke-width="${v?1.2:3}"/><text x="8" y="${yy+5}" font-size="15" fill="${mut}">v = ${v}</text>`}
+ const yv=y(E0);o+=`<line x1="80" x2="${W-10}" y1="${yv}" y2="${yv}" stroke="${mut}" stroke-dasharray="7 6"/><text x="8" y="${yv+5}" font-size="15" fill="${mut}">virtual</text>`;
+ const las=wl(S.lam),cols=st.vis.length===1?[0.5]:st.vis.length===2?[0.33,0.67]:[0.25,0.5,0.75],X=k=>80+(W-90)*cols[k];
+ st.vis.forEach((k,j)=>{const x=X(j);
+  if(k==='in'){o+=arrow(x,y(0),x,yv+4,las,6)+`<text x="${x+14}" y="${(y(0)+yv)/2}" font-size="17" fill="${ink}">fotón del láser · ${fmt(E0,2)} eV</text>`}
+  if(k==='ray'){o+=arrow(x-14,y(0),x-14,yv+4,las)+arrow(x+14,yv,x+14,y(0)-4,las)+`<text x="${x}" y="${base+30}" font-size="18" font-weight="700" text-anchor="middle" fill="${ink}">Rayleigh</text><text x="${x}" y="${base+50}" font-size="14" text-anchor="middle" fill="${mut}">${S.lam} nm</text>`}
+  if(k==='sto'){const c=wl(lamS());o+=arrow(x-14,y(0),x-14,yv+4,las)+arrow(x+14,yv,x+14,y(Ev)-4,c)+`<text x="${x}" y="${base+30}" font-size="18" font-weight="700" text-anchor="middle" fill="${css('--sto')}">Stokes</text><text x="${x}" y="${base+50}" font-size="14" text-anchor="middle" fill="${mut}">${fmt(lamS(),0)} nm</text>`;
+   o+=`<line x1="${x+32}" x2="${x+32}" y1="${y(0)}" y2="${y(Ev)}" stroke="${css('--nar')}" stroke-width="3"/><text x="${x+40}" y="${(y(0)+y(Ev))/2+5}" font-size="16" font-weight="700" fill="${css('--nar')}">${S.vib} cm⁻¹ = ${fmt(Ev,3)} eV</text>`}
+  if(k==='anti'){const c=wl(lamA());o+=arrow(x-14,y(Ev),x-14,y(E0+Ev)+4,las)+`<line x1="${x-40}" x2="${x+40}" y1="${y(E0+Ev)}" y2="${y(E0+Ev)}" stroke="${mut}" stroke-dasharray="7 6"/>`+arrow(x+14,y(E0+Ev),x+14,y(0)-4,c)+`<text x="${x}" y="${base+30}" font-size="18" font-weight="700" text-anchor="middle" fill="${css('--ant')}">Anti-Stokes</text><text x="${x}" y="${base+50}" font-size="14" text-anchor="middle" fill="${mut}">${fmt(lamA(),0)} nm · ~10⁻⁶ del Stokes</text>`}});
+ sv.innerHTML=o;$('leg').innerHTML='<span>Diagrama de energía a escala. Láser de ejemplo: 532 nm (el de su equipo queda por confirmar).</span>';
+ if($('ro')){const r=((1e7/S.lam+S.vib)/(1e7/S.lam-S.vib))**4*Math.exp(-HCK*S.vib/295);
+  $('ro').innerHTML=`<dt>Energía de la vibración</dt><dd>${fmt(Ev,3)} eV</dd><dt>Fotón Stokes</dt><dd>${fmt(lamS(),1)} nm</dd><dt>Anti-Stokes / Stokes</dt><dd>${r.toExponential(1).replace('.',',')}</dd>`;$('vibv').textContent=S.vib+' cm⁻¹'}}
+function drawSpec(st){const sv=$('sv'),d=RD.std,[x0,dx]=RD.stdx;const zoom=st.f==='zoom';
+ const ser=[];const C={etil:css('--et'),metanol:css('--met'),agua:css('--agua')};
+ for(const k of ['agua','etil','metanol'])if(zoom?k!=='agua':S.show[k])ser.push({y:d[k],x0,dx,color:C[k],w:zoom?3.2:2.4});
+ const xr=zoom?[2760,3020]:st.xr;let ym=0;for(const r of ser)r.y.forEach((v,i)=>{const x=x0+i*dx;if(x>=xr[0]&&x<=xr[1])ym=Math.max(ym,v)});
+ const marks=zoom?[{x:2838,label:'2838 metanol',color:C.metanol,anchor:'end',w:2},{x:2878,label:'2878',color:C.etil,anchor:'middle'},{x:2932,label:'2932 etanol',color:C.etil,anchor:'start',w:2}]:
+  st.mk?[{x:882,label:'882',color:C.etil,anchor:'end'},{x:1033,label:'1033',color:C.metanol,anchor:'start',w:2.5},{x:2838,label:'2838',color:C.metanol,anchor:'end',w:2.5},{x:2932,label:'2932',color:C.etil,anchor:'start'},{x:3400,label:'3400',color:C.agua}]:[];
+ plot(sv,{xr,yr:[-0.005,ym*1.08],series:ser,marks,xlabel:'Desplazamiento Raman (cm⁻¹)',m:{t:40},
+  extra:zoom?(X,Y)=>{const yA=Y(ym*0.25);return `<line x1="${X(2838)}" x2="${X(2878)}" y1="${yA}" y2="${yA}" stroke="${css('--ink')}" stroke-width="2"/><text x="${(X(2838)+X(2878))/2}" y="${yA-8}" font-size="16" font-weight="700" text-anchor="middle" fill="${css('--ink')}">≈ 40 cm⁻¹</text>`}:null});
+ $('leg').innerHTML=[['metanol','Metanol'],['etil','Etanol'],['agua','Agua']].filter(([k])=>zoom?k!=='agua':S.show[k]).map(([k,t])=>`<span><i style="background:${C[k]}"></i>${t}</span>`).join('')+'<span>Patrones medidos · normalizados L2</span>'}
+const dk=R.deck(steps,(st)=>{$('ctrl').querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',!!S.show[b.dataset.s]));
+ if(st.big)$('sp').innerHTML=`<span class="big">${st.big}</span><br><br>${st.p}`;
+ st.f==='lev'?drawLev(st):drawSpec(st)});
+$('ctrl').addEventListener('input',e=>{if(e.target.id==='vib'){S.vib=+e.target.value;dk.redraw()}});
+$('ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){S.vib=+b.dataset.v;$('vib').value=S.vib;$('ctrl').querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));dk.redraw()}
+ if(b.dataset.s){S.show[b.dataset.s]=!S.show[b.dataset.s];dk.redraw()}});
+
+}
+</script>
+</body>
+</html>

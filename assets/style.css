@@ -1,0 +1,52 @@
+/* VOICE: proyectable y sobrio, como una figura de congreso: pocas palabras, letra grande.
+   IDEA: cada página es una "diapositiva viva" que avanza por escenas con → y ←.
+   PICTURE: la figura ocupa dos tercios de la pantalla y se construye escena a escena.
+   COLOUR and TYPE: colores de la plantilla UdeA (verde, lima, naranja, morado); metanol naranja, etanol verde, agua azul; Roboto Slab + Open Sans.
+   LAYOUT: barra superior, figura a la izquierda, texto breve y controles a la derecha; notas del presentador con N. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1210);--ink:light-dark(#14201a,#e8efe9);--mut:light-dark(#56635b,#a3b0a7);
+--line:light-dark(#dfe6e1,#26302a);--soft:light-dark(#f2f7f3,#151d18);
+--g:light-dark(#0B6937,#3fbf78);--lima:#8CC63E;--nar:light-dark(#e8890f,#F8A02B);--mor:light-dark(#701E5C,#d77fc2);
+--met:light-dark(#e8890f,#ffad3d);--et:light-dark(#2f8f3a,#7bd36f);--agua:light-dark(#1f6fb2,#6fb2ff);--sto:light-dark(#c8321f,#ff6b5b);--ant:light-dark(#2453c9,#7c9dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Open Sans",system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:100dvh}
+h1,h2,h3{font-family:"Roboto Slab",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+header.top{display:flex;align-items:center;gap:16px;padding:12px clamp(14px,3vw,36px);border-bottom:4px solid var(--g)}
+header.top .num{font:700 15px "Open Sans",sans-serif;color:#fff;background:var(--g);border-radius:8px;padding:6px 11px;white-space:nowrap}
+header.top h1{font-size:clamp(20px,2.3vw,30px);font-weight:700;flex:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:14px;height:14px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--g);background:transparent}
+.dots button[aria-current=true]{background:var(--g)}
+main.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:clamp(14px,2vw,28px);padding:clamp(12px,2vw,24px) clamp(14px,3vw,36px)}
+.figwrap{position:relative;min-height:380px;display:flex;flex-direction:column;gap:8px}
+.fig{position:relative;flex:1;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.side{display:flex;flex-direction:column;gap:12px}
+.step{font-weight:700;color:var(--g);font-size:15px}
+.side h2{font-size:clamp(26px,2.6vw,38px)}
+.side p{margin:0;font-size:clamp(18px,1.5vw,23px)}
+.big{font-family:"Roboto Slab",serif;font-weight:700;font-size:clamp(22px,2vw,30px);background:var(--soft);border-radius:12px;padding:12px 16px;overflow-x:auto;white-space:nowrap}
+.ctrl{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.ctrl:empty{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--nar);outline-offset:2px}
+label.sl{font-size:15px;color:var(--mut)}label.sl b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:40px;accent-color:var(--g)}
+.ro{display:grid;grid-template-columns:1fr auto;gap:4px 14px;font-size:17px;margin:0}
+.ro dt{color:var(--mut)}.ro dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--mut)}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.notes{display:none;border-left:5px solid var(--nar);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:16px}
+body.shownotes .notes{display:block}
+.notes b{color:var(--nar)}
+footer.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(14px,3vw,36px);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+footer.nav .sp{flex:1}
+footer.nav .go{background:var(--g);color:#fff;border-color:var(--g);font-weight:700;min-width:130px}
+.warn{border:2px solid var(--nar);border-radius:10px;padding:10px 14px;font-size:17px}
+a{color:var(--g)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:3}
+@media(max-width:900px){main.stage{grid-template-columns:minmax(0,1fr)}.figwrap{min-height:300px}.fig{min-height:300px}header.top .dots{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
